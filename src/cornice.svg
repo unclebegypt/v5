@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 885 165" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#080808"/><stop offset=".43" stop-color="#0e0e0e"/>
+      <stop offset=".7" stop-color="#080808"/><stop offset="1" stop-color="#080808" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lip" x2="0" y2="1">
+      <stop stop-color="#080808"/><stop offset=".53" stop-color="#141414"/>
+      <stop offset=".84" stop-color="#363636"/><stop offset="1" stop-color="#747474"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#444"/><stop offset=".11" stop-color="#eee"/><stop offset=".36" stop-color="#999"/>
+      <stop offset=".8" stop-color="#eee"/><stop offset="1" stop-color="#444"/>
+    </linearGradient>
+    <radialGradient id="cast" cy=".94" r=".52">
+      <stop stop-color="#eee" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grain" width="6" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0h2v1H0ZM3 3h1v2H3Z" fill="#fff" opacity=".14"/>
+      <path d="M3 0h2v2H3ZM0 3h2v2H0Z" opacity=".2"/>
+    </pattern>
+  </defs>
+  <path fill="url(#shade)" d="M0 0H745L885 140V165H0Z"/>
+  <path fill="#080808" d="M0 0H740L806 67 720 98H82L0 43Z"/>
+  <path fill="url(#lip)" d="M0 0H744L665 70H84L0 4Z"/>
+  <path fill="url(#cast)" d="M84 70 0 4H744L665 70Z"/>
+  <path fill="url(#grain)" d="M84 70 0 4H744L665 70Z"/>
+  <path fill="none" stroke="url(#rim)" stroke-width="3" d="M0 4 84 70H665L744 0"/>
+  <path d="M742 0 885 142" stroke="#0a0a0a" stroke-width="12"/>
+  <path d="M750 0 885 139" stroke="#909090" stroke-width="2"/>
+</svg>

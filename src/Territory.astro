@@ -1,0 +1,34 @@
+---
+import "./territory.css";
+// Decorative trace of mapped streets in the original 1440 × 1080 projection.
+// Use the verified Maps place link on the pin for actual navigation.
+const trail = "M325 962 L366 891 L371 876 L414 807 L428 781 L431 768 L453 733 L462 716 L485 682 L495 661 L506 651 Q508 646 504 637 L504 629 L514 577 L520 570 Q530 538 580 518 L610 510 Q674 502 723 544 L769 573 Q822 603 882 587 L885.6 594";
+---
+<div class="land scene">
+  {[false,true].map(zoom => (
+    <div class={zoom ? "lens" : "atlas"}>
+      <div class="paper">
+        <img src="/media/madinaty-region.webp" alt="" width="2160" height="1620" decoding="async" />
+        <svg viewBox="0 0 1440 1080" fill="none">
+          <!-- Match the original route to the wider map around All Seasons Park. -->
+          <g transform="translate(1065.6 540) scale(.36) translate(-885.6 -594)">
+            <path d={trail} stroke="#f1ead9" stroke-width="10" />
+            <path class="trail" d={trail} pathLength="1" stroke="#723624" stroke-width="5.8" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  ))}
+  <svg class="compass" viewBox="-100 -110 200 210" fill="none" stroke="currentColor">
+    <circle r="69"/><circle r="62" stroke-width="5" stroke-dasharray="1 4.41"/>
+    <circle r="55"/>
+    {Array.from({length:8},(_,i)=>(
+      <g transform={`rotate(${i*45}) scale(${i%2 ? .61 : 1})`}>
+        <path d="M-12 -12L0 -87L12 -12L0 0Z" fill="#eee6d4"/>
+        <path d="M0 -87L12 -12L0 0Z" fill={i===0?"#723624":"currentColor"}/>
+      </g>
+    ))}
+    <circle r="7" fill="#e8e3d7"/><circle r="3" fill="currentColor"/>
+    <text y="-91" font-family="Georgia,serif" font-size="21" text-anchor="middle" fill="currentColor">N</text>
+  </svg>
+</div>

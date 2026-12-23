@@ -1,0 +1,483 @@
+---
+import "@fontsource/barlow-condensed/latin-500.css";
+import "@fontsource/almarai/arabic-400.css";
+import "@fontsource/almarai/arabic-700.css";
+import "../site.css";
+import "../print.css";
+import "../experience.css";
+import Origin from "../Origin.astro";
+import Icon from "../Icon.astro";
+import Territory from "../Territory.astro";
+export function getStaticPaths() {
+  const paths = [undefined, "ar", "gallery", "ar/gallery"];
+  // Only include the owner's comparison pages in local previews.
+  if (import.meta.env.DEV || import.meta.env.ARRIVAL_PREVIEW === "1") {
+    for (const trial of ["color", "station"]) {
+      paths.push(trial, "ar/" + trial, trial + "/gallery", "ar/" + trial + "/gallery");
+    }
+  }
+  return paths.map((path) => ({
+    params: { path },
+  }));
+}
+const route = Astro.params.path || "";
+const ar = route.startsWith("ar"),
+  gallery = route.endsWith("gallery");
+const trial = route.split("/").find(part => part === "color" || part === "station");
+const variant = trial ? trial + "/" : "";
+const home = (ar ? "/ar/" : "/") + variant,
+  lang = (ar ? "/" : "/ar/") + variant + (gallery ? "gallery/" : "");
+const l = (en: string, arabic: string) => (ar ? arabic : en);
+const maps =
+  "https://www.google.com/maps/place/UNCLE.B/data=!4m2!3m1!1s0x0:0xe44aef5ce304136c?sa=X&ved=1t:2428&ictx=111";
+const chapters = [
+  ["arrival", l("The Arrival", "الوصول")],
+  ["code", l("The Code", "العهد")],
+  ["services", l("The Services", "خدماتنا")],
+  ["origin", l("Our Story", "حكايتنا")],
+  ["territories", l("The Territory", "المكان")],
+  ["brotherhood", l("The Brotherhood", "الأخوّة")],
+];
+const t = l("The Outpost Records", "من قلب المكان");
+const brothers = chapters[5][1];
+const tour = [
+  ["station", "station-color.webp"],
+  ["gang", "gang-centered.webp"],
+  ["portraits", "portraits-color.webp"],
+  ["shop", "shop-color.webp"],
+].slice(0, trial === "station" ? 1 : undefined);
+const code = {
+  title: l("Outlaws have", "حتى المتمرّد"),
+  accent: l("standards.", "له أصول."),
+  body: l("At Uncle B, we start by listening. The shape of your cut, the line of your beard, the last check in the mirror. Every detail is yours.", "في أنكل بي، أول حاجة بنعملها إننا نسمعك. من شكل القصّة ورسمة الدقن لآخر نظرة في المراية، كل تفصيلة على ذوقك."),
+};
+const services = [
+  [
+    l("Hair & Styling", "قص وتصفيف الشعر"),
+    l("Haircuts, fades, student and kids cuts, blow-drying, curly styling, Babyliss and professional hair styling.", "قصّات شعر وفيد، وقصّات للطلاب والأطفال، وسيشوار، وتصفيف الشعر الكيرلي، وبيبي ليس، وتصفيف احترافي للشعر."),
+    "styling",
+  ],
+  [
+    l("Beard & Grooming", "تهذيب الدقن والعناية بيها"),
+    l("Beard trimming, machine trimming, straightening, toning, coloring and beard treatments.", "تهذيب الدقن بالمقص أو الماكينة، وفردها، وضبط درجة لونها، وصبغها، وجلسات العناية بالدقن."),
+    "beard",
+  ],
+  [
+    l("Color & Transformation", "الصبغة وتغيير اللوك"),
+    l("Hair and beard coloring, grey coverage, toners, hair fillers and professional color services.", "صبغة الشعر والدقن، وتغطية الشيب، وتونر لضبط اللون، وفيلر الشعر، وخدمات الصبغة الاحترافية."),
+    "color",
+  ],
+  [
+    l("Hair & Scalp Treatments", "علاجات الشعر وفروة الرأس"),
+    l("Protein, keratin, hair straightening, oil baths, dandruff treatments and professional restorative treatments.", "بروتين وكيراتين، وفرد الشعر، وحمامات زيت، وعلاج القشرة، وجلسات احترافية لترميم الشعر."),
+    "scalp",
+  ],
+  [
+    l("Skin, Nails & Waxing", "البشرة والأظافر والواكس"),
+    l("Deep cleansing facials, HydraFacial, hand and foot care, full waxing and precision nose and ear waxing.", "تنظيف عميق للبشرة، وهيدرافيشيال، وعناية بالإيدين والقدمين، وواكس للجسم بالكامل، وإزالة شعر الأنف والأذن بالواكس بدقة."),
+    "skin",
+  ],
+  [
+    l("Groom Experience", "تجهيز العريس"),
+    l("Exclusive groom packages and complete wedding preparation experiences.", "باقات حصرية للعريس وتجهيز متكامل ليوم الفرح."),
+    "groom",
+  ],
+];
+const desc = l(
+  "Men’s grooming in Egypt. Discover the craft, explore the shop and find your way to UNCLE.B.",
+  "حلاقة وعناية بالرجال في مصر. اكتشف الصنعة وشوف المكان واعرف طريقك لـ UNCLE.B.",
+);
+const photos = [
+  "The barber chairs",
+  "Mirror and chair",
+  "The grooming station",
+  "Scissor work",
+  "A quiet rinse",
+  "The crew",
+  "In the chair",
+  "Light across the shop",
+  "The waiting area",
+  "The finishing mist",
+  "Mist in profile",
+  "The last spray",
+  "Clipper detail",
+  "The newspaper",
+  "The morning read",
+  "A moment to read",
+];
+const alt = [
+  "كراسي الحلاقة",
+  "المراية والكرسي",
+  "ركن الحلاقة",
+  "تفاصيل القص",
+  "غسيل الشعر",
+  "فريق المكان",
+  "على الكرسي",
+  "ضوء في المكان",
+  "ركن الانتظار",
+  "رذاذ خفيف",
+  "الرذاذ من الجانب",
+  "اللمسة الأخيرة",
+  "تفاصيل التحديد",
+  "الجريدة",
+  "قراءة الصبح",
+  "لحظة للقراءة",
+];
+---
+
+<!doctype html>
+<html data-arrival={trial ?? (gallery ? undefined : "color")} lang={ar ? "ar-EG" : "en"} dir={ar ? "rtl" : "ltr"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>UNCLE.B — {gallery?t:l('Men’s Grooming','حلاقة وعناية بالرجال')}</title>
+    <meta name="description" content={desc} />
+    {trial && <meta name="robots" content="noindex" />}
+    <link rel="preload" as="font" href="/media/stint.ttf" type="font/ttf" crossorigin="anonymous" />
+    <meta name="theme-color" content="#101010" />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    {import.meta.env.PROD && (
+      <link rel="manifest" href="/manifest.webmanifest" />
+    )}
+    {import.meta.env.PROD && (
+      <>
+        <script is:inline>
+          // A new worker replaces the cached page after the first navigation.
+          // Refresh only a previously controlled page, never the first install.
+          if (navigator.serviceWorker?.controller) {
+            navigator.serviceWorker.addEventListener("controllerchange", () => {
+              if (navigator.serviceWorker.controller) location.reload();
+            }, {once:true});
+          }
+        </script>
+        <script is:inline defer src="/registerSW.js"></script>
+      </>
+    )}
+  </head>
+  <body class:list={[{ gallery }]}>
+    {!gallery && (
+      <script is:inline>
+        (() => {
+          const root = document.documentElement;
+          // A refresh should honor the requested chapter even after manual scrolling.
+          if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+            history.scrollRestoration = "manual";
+            addEventListener("pageshow", () => {
+              requestAnimationFrame(() => { history.scrollRestoration = "auto"; });
+            }, { once: true });
+          }
+          const aliases = ["#arsenal", "#ritual", "#rituals"];
+          if (aliases.includes(location.hash)) history.replaceState(null, "", "#services");
+          if ((!location.hash || location.hash === "#arrival") &&
+            !["mirror", "counter"].includes(new URLSearchParams(location.search).get("src")) &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            root.classList.add("intro");
+            setTimeout(() => root.classList.remove("intro"), 3000);
+          }
+        })();
+      </script>
+    )}
+    <header>
+      <div class="cluster">
+        <a class="shop-mark" href={home + "#arrival"} aria-label={l("Uncle B — Back to top","أنكل بي — العودة للبداية")}>
+          <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+            <filter id="wordmark-paper" color-interpolation-filters="sRGB">
+              <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 2 0 0 -.24" />
+            </filter>
+          </svg>
+          <img src="/media/header-wordmark.jpg" alt="UNCLE.B" width="1280" height="1280" fetchpriority="high" />
+        </a>
+        <button class="navTrigger" data-open="menu" aria-haspopup="dialog">
+          <span class="burger"></span>
+          {l("Menu", "القائمة")}
+        </button>
+        <a class="records" href={home + "gallery/"}>
+          {l("Gallery", "الصور")}
+        </a>
+      </div>
+
+      <div class="cluster actions">
+        <a
+          class="switch"
+          href={lang}
+          lang={ar ? "en" : "ar"}
+          aria-label={ar ? "English" : "العربية"}
+        >
+          {ar ? "EN" : "ع"}
+        </a>
+      </div>
+    </header>
+    {gallery ? (
+      <main class="photos">
+        <a class="under" href={home + "#services"}>
+          ← {l("The story", "الحكاية")}
+        </a>
+        <h1>{t}</h1>
+        <div class="grid">
+          {[2, 4, 11, 1, 13, 5, 6, 8, 9, 10, 7, 3, 14, 15, 16, 12].map(
+            (n, i) => {
+              const url = "/gallery/" + String(n).padStart(2, "0") + "-";
+              return (
+                <a href={url + "1440.webp"} data-photo>
+                  <img
+                    src={url + "480.webp"}
+                    srcset={
+                      url +
+                      "480.webp 480w, " +
+                      url +
+                      "960.webp 960w, " +
+                      url +
+                      "1440.webp 1440w"
+                    }
+                    sizes="(max-width:760px) 44vw, 28vw"
+                    loading={i < 3 ? "eager" : "lazy"}
+                    width="6336"
+                    height="9504"
+                    alt={l(photos[n - 1], alt[n - 1])}
+                  />
+                </a>
+              );
+            },
+          )}
+        </div>
+        <dialog id="lightbox" aria-label={t}>
+          <button data-close aria-label={l("Close", "إغلاق")}>
+            ×
+          </button>
+          <button data-prev aria-label={l("Previous", "السابق")}>
+            ‹
+          </button>
+          <img alt="" />
+          <button data-next aria-label={l("Next", "التالي")}>
+            ›
+          </button>
+        </dialog>
+      </main>
+    ) : (
+      <main id="story">
+        <div class="stage" aria-hidden="true" dir="ltr">
+          <div class="room scene">
+            <div class="camera">
+              {tour.map(([name, file], i) =>
+                <div class="wall" style={"--photo:url(/media/" + file + ")"}>
+                  <picture>
+                    <img data-view={name} data-src={"/media/"+file} alt="" decoding="async" fetchpriority={i===0?"high":"low"} src={i===0?"/media/"+file:undefined}/>
+                  </picture>
+                </div>
+              )}
+            </div>
+          </div>
+          <div class="face scene">
+            <img src="/media/press-outlaw.webp" srcset="/media/press-outlaw-sm.webp 980w, /media/press-outlaw.webp 1390w" alt="" fetchpriority="low" decoding="async" />
+          </div>
+          <div class="steel scene">
+            <div class="dial" dir="ltr">
+              {services.map(([, , portrait], index) => (
+                <div class="bore" style={"--slot:" + index * 60 + "deg"}>
+                  <div class="portrait">
+                    <img src={"/media/services/" + portrait + ".webp"} width="504" height="504" fetchpriority="low" alt="" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="history scene"></div>
+          <Territory />
+          <div class="medal scene">
+            <div class="western"></div>
+          </div>
+          <div class="shade"></div>
+        </div>
+        <div class="track">
+          {chapters.map(([id, label], i) => (
+            <section
+              id={id}
+              aria-label={label}
+              class:list={[{ right: i === 1 || i === 5 }]}
+            >
+              {i === 2 && (
+                <button class="turn-cylinder" aria-label={l("Turn the chamber to the next service", "لفّ الأسطوانة للخدمة التالية")}></button>
+              )}
+              <div class="copy">
+                {i === 0 ? (
+                  <>
+                    <img class="arrival-crest" src="/media/crest.svg" width="930" height="500" alt="UNCLE.B" fetchpriority="high" />
+                    <h1 lang="en" dir="ltr">Better <em>B</em> Bold.</h1>
+                  </>
+                ) : (
+                  <>
+                    {i < 3 && <div class="eyebrow">{label}</div>}
+                    {i === 1 && (
+                      <>
+                        <h2>{ar ? <>{code.title}<br /> <em>{code.accent}</em></> : <>Outlaws <em>have</em> standards.</>}</h2>
+                        <p>{code.body}</p>
+                      </>
+                    )}
+                    {i === 2 && (
+                      <>
+                        <div class="descriptions" aria-live="off" aria-atomic="true">
+                          {services.map(([name, detail], n) => (
+                            <div id={"description-" + n} aria-hidden={n !== 0 ? "true" : "false"}>
+                              <h2>{name}</h2>
+                              <p>{detail}</p>
+                            </div>
+                          ))}
+                        </div>
+                        <div class="choices" role="group" aria-label={l("Choose a service","اختار خدمة")}>
+                          {services.map(([name], n) => (
+                            <button type="button" aria-pressed={n===0?"true":"false"} aria-describedby={"description-" + n}>
+                              <strong>{name}</strong><span aria-hidden="true"></span>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {i === 3 && <Origin ar={ar} />}
+                    {i === 4 && (
+                      <>
+                        <h2 class="map-name">UNCLE.B<small>{l("Egypt","مصر")}</small></h2>
+                        
+                        <a class="outpost" href={maps} target="_blank" rel="noopener"
+                          aria-label={l("Directions to Uncle B at All Seasons Park, Egypt", "الاتجاهات إلى أنكل بي في أول سيزونز بارك، مصر")}>
+                          <span class="stamp"><img src="/media/bandit.svg" alt="" /></span>
+                        </a>
+                        <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+                      </>
+                    )}
+                    {i === 5 && (
+                      <>
+                        <h2>
+                          {l("Welcome to the", "أهلًا بيك في")}{" "}<em>{l("Wild West", "الغرب الأمريكي")}</em>
+                        </h2>
+                        <div class="links">
+                          <button
+                            class="under"
+                            data-open="perks"
+                            aria-haspopup="dialog"
+                          >
+                            {l("VIP benefits", "مزايا العضوية")} +
+                          </button>
+                          <button class="under" data-open="install">
+                            {l("Get the app", "أضف التطبيق")} <Icon name="outbound" />
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+        <nav class="rail" aria-label={l("Chapters", "الفصول")}>
+          {chapters.map(([id, name], i) => (
+            <a
+              href={"#" + id}
+              aria-label={name}
+              aria-current={i === 0 ? "step" : undefined}
+            >
+              <i></i>
+              <span>{name}</span>
+            </a>
+          ))}
+        </nav>
+        <footer>
+          <div class="controls" role="group" aria-label={l("Service controls", "التحكم بالخدمات")} hidden>
+            <button data-back aria-label={l("Previous service", "الخدمة السابقة")}><Icon name="left" /></button>
+            <button data-auto data-play={l("Play services", "عرض تلقائي")} data-stop={l("Pause services", "إيقاف مؤقت")}><Icon name="pause" /><Icon name="play" /></button>
+            <button data-forward aria-label={l("Next service", "الخدمة التالية")}><Icon name="right" /></button>
+          </div>
+          <button class="chapter" data-open="menu" aria-haspopup="dialog">
+            <bdi>01</bdi>
+            <span class="ruler">
+              <i></i>
+            </span>
+            <span id="title">{chapters[0][1]}</span>
+          </button>
+          <a class="down" href="#code">
+            <span>{l("Scroll to explore", "مرّر لتبدأ")}</span>
+            <Icon name="down" />
+          </a>
+
+        </footer>
+      </main>
+    )}
+    <dialog id="menu" aria-label={l("Menu", "القائمة")}>
+      <button data-close aria-label={l("Close", "إغلاق")}>
+        ×
+      </button>
+      <img width="76" src="/media/bandit.svg" alt="UNCLE.B" />
+      <nav>
+        {chapters.map(([id, name], i) => (
+          <a href={home + "#" + id}>
+            <small>0{i + 1}</small>
+            {name}
+          </a>
+        ))}
+      </nav>
+      <div class="links">
+        <a class="under" href={home + "gallery/"}>
+          {l("Gallery", "الصور")}
+        </a>
+        <button class="under" data-open="install">
+          {l("Get the app", "أضف التطبيق")}
+        </button>
+      </div>
+    </dialog>
+    <dialog id="perks" aria-labelledby="vip-title">
+      <button data-close aria-label={l("Close", "إغلاق")}>
+        ×
+      </button>
+      <div class="vip-card" aria-hidden="true">
+        <img width="72" src="/media/bandit.svg" alt="" />
+        <span>{brothers}</span>
+        <bdi>UNCLE.B &nbsp; / &nbsp; VIP</bdi>
+      </div>
+      <h2 id="vip-title">{l("Inside the Brotherhood", "مزايا الأخوّة")}</h2>
+      <p>
+        {l(
+          "Show your digital card at the shop to record your visit. Check your points and see which rewards you can claim next.",
+          "ورّينا كارتك الرقمي في المحل عشان نسجّل زيارتك. تابع رصيد نقاطك وشوف المكافآت المتاحة ليك.",
+        )}
+      </p>
+      <p>
+        {l(
+          "Some offers stay in the family. Look for them on your card and ask your barber about joining on your next visit.",
+          "في عروض مخصوص لأعضاء الأخوّة بس، هتلاقيها على كارتك. اسأل حلّاقك عن الانضمام في زيارتك الجاية.",
+        )}
+      </p>
+      <button class="under" data-open="install">
+        {l("Add to Home Screen", "أضف للشاشة الرئيسية")} +
+      </button>
+    </dialog>
+    <dialog id="install" aria-label={brothers}>
+      <button data-close aria-label={l("Close", "إغلاق")}>
+        ×
+      </button>
+      <img width="92" src="/media/bandit.svg" alt="UNCLE.B" />
+      <h2>{l("Keep us close.", "خليك قريب.")}</h2>
+      <p>
+        {l(
+          "On iPhone, open this page in Safari, tap Share and choose Add to Home Screen.",
+          "على آيفون، افتح الصفحة في سفاري واضغط مشاركة ثم إضافة إلى الشاشة الرئيسية.",
+        )}
+      </p>
+      <p>
+        {l(
+          "On Android, open the Chrome menu and choose Add to Home screen or Install app.",
+          "على أندرويد، افتح قائمة كروم واختار إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.",
+        )}
+      </p>
+      <a class="under" href={home + "#brotherhood"}>
+        {brothers} <Icon name="outbound" />
+      </a>
+    </dialog>
+    <script>
+      import "../site";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+---
+import "./saloon.css";
+const {ar}=Astro.props;
+const l=(en:string,eg:string)=>ar?eg:en;
+const stops=[
+ {id:"mirror",label:l("Mirrors","المرايات"),title:l("Still you.","إنت زي ما إنت."),body:l("Our legend begins with an outlaw who traded his old life for a pair of shears. Our work begins with the man in the mirror.","حكايتنا بتبدأ بخارج عن القانون ساب حياته القديمة ومسك المقص. وشغلنا بيبدأ بالراجل اللي في المراية."),action:l("Light the mirrors","نوّر المرايات"),toggle:true},
+ {id:"poster",label:l("The poster","البوستر"),title:l("The Brotherhood.","الأخوّة."),body:l("Our ambition is to take Uncle B around the world. In every city, a chair where someone remembers how you like your cut.","نفسنا نوصل بأنكل بي لمدن العالم. وفي كل مدينة تلاقي كرسي وحد فاكر بتحب قصّتك إزاي."),action:l("Stamp the poster","اختم البوستر")},
+ {id:"lounge",label:l("Lounge","القعدة"),title:l("Room for one more.","فيه مكان ليك."),body:l("Some days you need a good cut. Some days you need a good listener. Either way, pull up a seat.","يوم تبقى محتاج حلّاق شاطر، ويوم تبقى محتاج حد يسمعك. في الحالتين، مكانك موجود."),action:l("Switch the lamp","شغّل النور"),toggle:true},
+ {id:"coffee",label:l("Coffee bar","القهوة"),title:l("Before the first cut.","قبل أول قصّة."),body:l("Coffee first. Tell us what worked last time, what didn’t, and how much time you have in the morning.","القهوة الأول. احكيلنا إيه عجبك المرّة اللي فاتت وإيه لأ، وبتاخد وقت قد إيه الصبح عشان تظبط شعرك."),action:l("Pour a shot","صبّ القهوة")},
+ {id:"target",label:l("The target","الهدف"),title:l("A steady hand.","إيد ثابتة."),body:l("The line at your temple. The weight left in your beard. Our craft is knowing what to take away and where to stop.","خط السوالف وكثافة الدقن. الصنعة إننا نعرف نشيل قد إيه، وإمتى نقف."),action:l("Hit the bullseye","صيب الهدف")},
+ {id:"steam",label:l("Steam","البخار"),title:l("Time to breathe.","خد نَفَس."),body:l("Warm steam softens your beard. Your shoulders drop. For a few quiet minutes, the day can wait.","البخار الدافي بيطرّي دقنك، وكتافك بترتاح. كام دقيقة هدوء، وباقي اليوم يستنّى."),action:l("Release steam","شغّل البخار")}
+];
+// Split the shared artwork at the wall seam so touch panning follows the same order.
+const rooms=[
+ {bay:"mirrors-wall",suffix:"",start:0,end:2},
+ {bay:"lounge-wall",suffix:"-west",start:2,end:4},
+ {bay:"target-wall",suffix:"",start:4,end:5},
+ {bay:"steam-wall",suffix:"-east",start:5,end:6}
+];
+---
+<div id="story-pages" hidden>
+  <div class="lookout" dir="ltr" role="group" aria-label={l("Drag sideways to explore the shop or use the arrow keys","اسحب يمين وشمال أو استخدم الأسهم عشان تتفرج على المحل")}>
+    <div class="saloon">
+      {rooms.map(({bay,suffix,start,end})=><div class={"bay "+bay}>
+       <div class="panorama"><img src={"/media/press-saloon"+suffix+".webp"} alt="" draggable="false" width={suffix?1881:2172} height={suffix?836:724} fetchpriority="low"/>
+        {suffix==="-west"&&(
+          <svg class="window-view" viewBox="0 0 1881 836" aria-hidden="true">
+            <defs>
+              <mask id="lounge-panes" maskUnits="userSpaceOnUse" x="211" y="192" width="537" height="280">
+                {[[194,89],[290.5,88],[385.5,85]].map(([y,height]) =>
+                  [[212.5,58],[276,58.5],[346,61.5],[413.5,60],[480.5,60],[547.5,60],[619,62],[686.5,59.5]].map(([x,width]) =>
+                    <rect x={x} y={y} width={width} height={height} fill="white"/>
+                  )
+                )}
+                <!-- Cut around the pendant and bulb in the original wall. -->
+                <path fill="black" d="M455 191H499V219Q502 220 502 223Q508 223 510 234Q557 247 571 285Q596 301 491 305Q477 316 462 305Q357 301 382 285Q396 247 443 234Q445 223 451 223L455 219Z"/>
+              </mask>
+              <radialGradient id="pane-shade">
+                <stop stop-color="black" stop-opacity=".24"/>
+                <stop offset="1" stop-color="black" stop-opacity=".52"/>
+              </radialGradient>
+            </defs>
+            <g mask="url(#lounge-panes)">
+              <image href="/media/story-window.jpg" x="212" y="193" width="551" height="291" preserveAspectRatio="xMidYMax slice"/>
+              <rect x="212" y="193" width="535" height="278" fill="url(#pane-shade)"/>
+            </g>
+          </svg>
+        )}
+       </div>
+       {stops.slice(start,end).map(({id,action,toggle},n)=>(
+        <button class={"prop "+id} aria-label={action} data-place={start+n} aria-pressed={toggle?"false":undefined}>
+          {id==="target"&&<svg class="throw" viewBox="0 0 180 80" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="steel" x2="0.12" y2="1">
+                <stop stop-color="#535558"/><stop offset=".18" stop-color="#d2d2d0"/>
+                <stop offset=".42" stop-color="#7d8082"/><stop offset=".72" stop-color="#414345"/>
+                <stop offset=".92" stop-color="#a7a9aa"/><stop offset="1" stop-color="#555759"/>
+              </linearGradient>
+              <radialGradient id="joint" cx=".35" cy=".3">
+                <stop stop-color="#d4d4d3"/><stop offset=".74" stop-color="#898989"/><stop offset="1" stop-color="#474747"/>
+              </radialGradient>
+              <path id="bows" d="M82 41Q105 40 122 30M81 40Q102 42 122 51M155 12Q164 9 170 4Q173 2 176 4"/>
+            </defs>
+            <g stroke="#242526" stroke-linejoin="round">
+              <path fill="url(#steel)" d="M0 40Q31 44 76 47L91 43L86 36L65 38Z"/>
+              <path fill="url(#steel)" d="M0 40Q38 31 79 32Q88 32 91 43L80 46Q53 40 0 40Z"/>
+              <path stroke="#d5d6d5" stroke-width="1.5" d="M1 40Q48 38 78 43M18 37Q47 33 74 33"/>
+              <path stroke="#484949" stroke-width=".8" d="M24 38L56 35M45 38L64 37M65 40L71 39"/>
+              <g stroke-linecap="round">
+                <use href="#bows" stroke-width="8"/>
+                <use href="#bows" stroke="url(#steel)" stroke-width="6"/>
+              </g>
+              <path fill="url(#steel)" fill-rule="evenodd" d="M120 33C108 12 151 -5 158 15C167 35 129 48 120 33ZM126 30C119 17 148 4 153 17C158 29 132 41 126 30ZM119 49C130 34 166 48 159 68C152 86 105 69 119 49ZM125 52C132 42 158 53 153 65C148 76 118 63 125 52Z"/>
+              <path stroke="#d3d4d3" stroke-width="1.4" d="M120 23Q129 6 149 9M122 50Q131 39 151 51M129 61Q140 72 151 67"/>
+              <circle cx="82" cy="39.5" r="7" fill="#3b3c3d"/>
+              <circle cx="82" cy="39.5" r="5.5" fill="url(#joint)"/>
+              <path stroke-width="1.7" d="M79 42L85 37"/>
+            </g>
+          </svg>}
+          {id==="mirror"&&<span class="arches" aria-hidden="true">{[0,1,2].map(()=><span class="mirror-light"></span>)}</span>}
+          {id==="poster"&&<span class="imprint" aria-hidden="true">BROTHERHOOD</span>}
+          {id==="lounge"&&<span class="lamp-light" aria-hidden="true"></span>}
+          {id==="coffee"&&<span class="brew" aria-hidden="true"><i></i></span>}
+          {id==="steam"&&<span class="jet" aria-hidden="true"></span>}
+          {(id==="steam"||id==="coffee")&&<canvas class="vapour" width="360" height="320" aria-hidden="true"></canvas>}
+          <span class="aim" aria-hidden="true"></span>
+          <span class="hint" dir={ar?"rtl":"ltr"}>{action}</span>
+        </button>
+       ))}
+      </div>)}
+    </div>
+  </div>
+  <div class="chronicle" aria-live="polite">
+    {stops.map(({title,body},i)=><article hidden={i!==0}><h2>{title}</h2><p>{body}</p></article>)}
+  </div>
+  <div class="passage" dir="ltr" role="group" aria-label={l("Explore the shop","جولة في المحل")}>
+    {stops.map(({label},i)=><button aria-label={label} aria-current={i===0?"step":undefined}></button>)}
+  </div>
+  {[-1,1].map(dir=><button class="room-step" dir="ltr" data-step={dir}><span aria-hidden="true">{dir<0?"⟵":"⟶"}</span>{stops.map(({label},i)=><bdi hidden={i!==(stops.length+dir)%stops.length}>{label}</bdi>)}</button>)}
+</div>
+<div class="threshold">
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="door-print" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .957  0 0 0 0 .953  0 0 0 0 .929  1.18 0 0 0 -.1"/></filter></defs></svg>
+  <div class="gate" aria-hidden="true"><i></i><i></i></div>
+  <div class="eyebrow">{l("Our story","حكايتنا")}</div>
+  <h2>{l("Behind the","ورا")} <em>{l("doors.","الباب.")}</em></h2>
+</div>
+<button class="doors-toggle under" aria-controls="story-pages" aria-expanded="false" data-open-label={l("Step inside","ادخل")} data-close-label={l("Close doors","اقفل الباب")}>{l("Step inside","ادخل")}</button>
+<script>
+import {bindSaloon} from "./saloon";
+bindSaloon();
+</script>

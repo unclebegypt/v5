@@ -1,0 +1,338 @@
+.gallery .grid a {
+  position: relative;
+  isolation: isolate;
+}
+.gallery .grid a:hover img {
+  filter: grayscale(0.82) contrast(1.22);
+}
+.gallery .grid a:hover {
+  box-shadow: 0 3px var(--red);
+}
+/* The drum's axis sits below the frame. Every recess orbits it at the same radius. */
+#story {
+  --drum: min(238svh, 206vw);
+  --focus-y: 36svh;
+}
+.steel {
+  background: #080808;
+}
+.steel::after {
+  background:
+    linear-gradient(transparent 36%, #08070738 48%, #080707ed 76%, #080707 99%),
+    radial-gradient(
+      ellipse 66% 82% at 50% 32%,
+      transparent 26%,
+      #0005 65%,
+      #000e 100%
+    );
+}
+.dial {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--focus-y) + var(--drum) * 0.316);
+  width: var(--drum);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: url(/media/barrel.webp) center/contain no-repeat;
+  transform: rotate(var(--rotation, 0deg));
+  border-radius: 50%;
+  isolation: isolate;
+}
+.dial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #08070861;
+  border-radius: 50%;
+}
+.bore {
+  position: absolute;
+  left: 38%;
+  top: 38%;
+  width: 24%;
+  height: 24%;
+  transform: rotate(var(--slot)) translateY(-131.65%);
+}
+.portrait {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #101010;
+  transform: rotate(calc(-1 * (var(--rotation, 0deg) + var(--slot))));
+  box-shadow:
+    inset 0 0 0 2px #080808,
+    inset 0 0 3.5svh 1.2svh #000;
+  opacity: 0.45;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 2.5svh 0.8svh #000;
+}
+.bore.selected .portrait {
+  opacity: 1;
+  box-shadow:
+    inset 0 0 2.5svh 0.8svh #000,
+    0 0 0 0.42svh #851d1b,
+    0 0 1.8svh #ba231755;
+}
+html:not(.paused) :is(.dial, .portrait) {
+  transition:
+    transform 0.56s cubic-bezier(0.6, 0, 0.14, 1),
+    opacity 0.46s,
+    box-shadow 0.52s;
+}
+html:not(.paused) .dial.dragging,
+html:not(.paused) .dial.dragging .portrait {
+  transition: none;
+}
+.turn-cylinder {
+  display: none;
+  position: fixed;
+  inset: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.current .turn-cylinder {
+  display: block;
+}
+.turn-cylinder:focus-visible {
+  outline: none;
+}
+#story:has(.turn-cylinder:focus-visible) .selected .portrait {
+  outline: 2px solid var(--paper);
+  outline-offset: 6px;
+}
+html.ready #story #services .copy {
+  left: 10%;
+  top: auto;
+  bottom: 10.5svh;
+  width: 80%;
+  max-width: none;
+  transform: none !important;
+  text-align: center;
+  pointer-events: none;
+}
+#services .eyebrow {
+  gap: 1em;
+  font-size: clamp(12px, 1.7svh, 19px);
+  text-shadow: 0 1px 5px #000;
+}
+#services .eyebrow::after {
+  content: "";
+  height: 2px;
+  width: 2.3em;
+  background: var(--accent);
+}
+#services .descriptions {
+  display: grid;
+}
+#services .descriptions > div {
+  grid-area: 1 / 1;
+}
+#story #services h2 {
+  transform-origin: center;
+  margin: 0.12em auto 0;
+  line-height: 1.03;
+  font-size: min(8.2svh, 6.2vw);
+  text-shadow: 0 2px 14px #000;
+}
+#story #services h2:lang(ar) {
+  font-size: min(5.1svh, 4.7vw);
+  line-height: 1.42;
+}
+#services .descriptions p {
+  margin: 0.4em auto 0;
+  font-size: clamp(14px, 1.95svh, 20px);
+  line-height: 1.42;
+  max-width: 56ch;
+  text-wrap: balance;
+}
+#services .descriptions p:lang(ar) {
+  line-height: 1.6;
+}
+#services .descriptions [aria-hidden="true"] {
+  visibility: hidden;
+}
+html:not(.paused) #services .descriptions [aria-hidden="false"] {
+  animation: ink-in 0.52s ease-out;
+}
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+/* Anchor playback to the chapter label, independently of the service copy. */
+footer .controls {
+  position: absolute;
+  bottom: 100%;
+  margin-inline-start: -6px;
+}
+.controls:not([hidden]) {
+  display: flex;
+}
+.controls button {
+  width: 40px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  outline-offset: -2px;
+}
+.controls button::before,
+.controls svg {
+  grid-area: 1 / 1;
+}
+.controls button::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  border: 1px solid #eee7;
+  border-radius: 50%;
+  background: #10101080;
+  transition: background 0.2s;
+}
+.controls svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+}
+.controls button:active::before {
+  background: var(--red);
+}
+@media (hover: hover) {
+  .controls button:hover::before {
+    background: var(--red);
+  }
+}
+.choices {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.4svh;
+}
+.choices button {
+  position: relative;
+  width: clamp(28px, 3vw, 50px);
+  height: 42px;
+}
+.choices strong {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.choices button::before,
+.choices button span {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 9% auto;
+  height: 2px;
+  background: #8a837d;
+}
+.choices button span {
+  background: var(--paper);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.choices button:dir(rtl) span {
+  transform-origin: right;
+}
+.choices button[aria-pressed="true"]::before {
+  background: var(--red);
+  height: 3px;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  #story {
+    /* Frame the hub and both adjacent chambers, even on tall phones. */
+    --drum: min(77svh, 148vw);
+    --focus-y: calc(10svh + var(--drum) * 0.184);
+  }
+  .steel::after {
+    background: linear-gradient(transparent 41svh, #08080855 50svh, #080808df 62svh, #080808 86svh);
+  }
+  .dial::before {
+    background: #08080824;
+  }
+  html.ready #story #services .copy {
+    left: 4vw;
+    width: 92vw;
+    top: auto;
+    /* Clear the label, playback buttons and the footer’s safe-area padding. */
+    bottom: max(12svh, calc(76px + max(2svh, env(safe-area-inset-bottom))));
+  }
+  #story #services h2 {
+    font-size: min(9.2vw, 5.6svh);
+    margin-top: 0.22em;
+  }
+  #story #services h2:lang(ar) {
+    font-size: min(6.6vw, 3.8svh);
+  }
+  #services .descriptions p {
+    font-size: clamp(13px, 1.9svh, 18px);
+    max-width: 35ch;
+  }
+  .choices {
+    margin-top: 2.2svh;
+  }
+  .choices button {
+    width: clamp(23px, 7vw, 41px);
+  }
+}
+@media (max-width: 375px) and (max-aspect-ratio: 4/5) {
+  .choices button {
+    width: clamp(24px, 7vw, 26px);
+  }
+  #services .descriptions p {
+    max-width: 100%;
+    line-height: 1.36;
+  }
+  #services .descriptions p:lang(ar) {
+    line-height: 1.52;
+  }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 620px) {
+  .choices { margin-top: .6svh; }
+}
+@media (orientation: landscape) and (max-height: 470px) {
+  #services .eyebrow {
+    display: none;
+  }
+  #story #services h2 {
+    font-size: 8svh;
+  }
+  #services .descriptions p {
+    font-size: 12px;
+    line-height: 1.24;
+    max-width: 65ch;
+  }
+  .choices {
+    margin-top: 0.5svh;
+  }
+  .choices button {
+    height: 32px;
+  }
+  html.ready #story #services .copy {
+    bottom: max(14svh, 52px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #services .descriptions [aria-hidden="false"] {
+    animation: none !important;
+  }
+}
+
+@media (hover:hover) {
+  .choices button:hover::before {background:var(--red);height:3px}
+}

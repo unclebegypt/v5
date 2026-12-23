@@ -1,0 +1,321 @@
+/* The scene and its interactive overlay share a single geographic anchor.
+   The mall lies at 74%, 50% of the projected street artwork. */
+#story {
+  --mall-x: 73%;
+  --mall-y: 52%;
+  --sheet: max(110vw, 130dvh);
+  --glass: clamp(64px, 9.6svh, 104px);
+}
+/* A direct map link can paint the page before the active chapter is set. */
+html:not(.ready):has(#territories:target) #story section:not(:target) .copy {
+  opacity: 0;
+}
+.land.in-view ~ .shade {
+  background: none;
+}
+.land.scene {
+  background: #101010;
+}
+.atlas,
+.lens,
+.compass,
+.paper,
+.paper > * {
+  position: absolute;
+}
+.atlas,
+.paper > * {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.paper {
+  left: var(--mall-x);
+  top: var(--mall-y);
+  width: var(--sheet);
+  aspect-ratio: 4/3;
+  translate: -74% -50%;
+  transform-origin: 74% 50%;
+}
+/* Feather the edge of the wider sheet into the top and bottom vignette. */
+.atlas .paper {
+  mask-image: linear-gradient(transparent 1.5%, black 7% 93%, transparent 98.5%);
+}
+.land.scene:after {
+  background:
+    linear-gradient(
+      #080706ee,
+      #080706a8 7%,
+      transparent 17% 83%,
+      #080706aa 94%,
+      #080706ed
+    ),
+    radial-gradient(
+      ellipse at 52% 50%,
+      transparent 38%,
+      #221e174a 75%,
+      #0c0905a8 100%
+    );
+}
+.lens {
+  left: var(--mall-x);
+  top: var(--mall-y);
+  width: var(--glass);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 50%;
+  border: 2px solid #342f29;
+  box-shadow:
+    0 0 0 2px #ede6d3,
+    0 0 0 4px #2b2822,
+    0 0 0 5px #c8c0af,
+    4px 9px 14px #241a144a;
+}
+.lens .paper {
+  left: 50%;
+  top: 50%;
+  scale: 1.62;
+}
+.lens::after,
+.lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 1;
+}
+.lens::after {
+  background: linear-gradient(
+    125deg,
+    #fff7 0%,
+    transparent 42%,
+    transparent 80%,
+    #fff5
+  );
+  box-shadow: inset 0 0 14px 5px #34251a45;
+}
+.lens::before {
+  background: repeating-conic-gradient(
+    #2b2520be 0deg 0.55deg,
+    transparent 0.55deg 5deg
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - 7px),
+    black calc(100% - 6px)
+  );
+}
+.compass {
+  color: #221f1a;
+  right: 9%;
+  bottom: 16%;
+  width: min(13vw, 22svh);
+  filter: drop-shadow(0 0 4px #fff9e4);
+}
+html.ready #story #territories .copy {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+  text-shadow: none;
+  direction: ltr;
+  translate: none;
+  color: #211f1b;
+}
+#story #territories .map-name {
+  position: absolute;
+  top: 34%;
+  left: 28%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  margin: 0;
+  text-align: center;
+  font:
+    700 min(3.55vw, 7svh)/1.12 Georgia,
+    Almarai,
+    serif;
+  letter-spacing: 0.105em;
+  mask-image: none;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 0 5px #f1e9d8,
+    0 0 12px #f1e9d8;
+  paint-order: stroke fill;
+}
+#story #territories .map-name:lang(en) {
+  -webkit-text-stroke: 0.13em #e8e3d7;
+}
+.map-name small {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75em;
+  font-size: 0.43em;
+  letter-spacing: 0.27em;
+  margin-top: 0.35em;
+  -webkit-text-stroke: 0;
+}
+.map-name small:before,
+.map-name small:after {
+  content: "";
+  width: 2.25em;
+  height: 1px;
+  background: #29251e;
+}
+#territories .outpost {
+  position: absolute;
+  top: var(--mall-y);
+  left: var(--mall-x);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: var(--glass);
+  aspect-ratio: 1;
+  color: #1b1916;
+}
+.stamp {
+  width: 52%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 25%, #723624, #1c1d18);
+  border: 2px solid #1c1d18;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px #faf0dd97,
+    0 0 0 3px #ede3d3,
+    0 0 0 4px #723624,
+    2px 5px 9px #24151173;
+}
+.stamp img {
+  width: 75%;
+}
+#territories .outpost:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 9px;
+}
+
+#territories .credit {
+  position: absolute;
+  bottom: max(14svh, 64px);
+  left: var(--edge);
+  font:
+    11px/1.5 Arial,
+    sans-serif;
+  color: #1e1c19;
+  background: #eae4d7c9;
+  padding: 2px 5px;
+}
+#territories .credit:hover {
+  text-decoration: underline;
+}
+#story:has(.land.in-view) .rail i {
+  background: #302b26a6;
+}
+#story:has(.land.in-view) .rail [aria-current] i {
+  background: var(--red);
+}
+#story:has(.land.in-view) .rail span {
+  color: var(--ink);
+  background: var(--chalk);
+  padding: 3px 6px;
+}
+@media (max-aspect-ratio: 4/5) {
+  #story {
+    --mall-x: 61%;
+    --mall-y: 53%;
+    --glass: clamp(54px, 15vw, 74px);
+  }
+  #story #territories .map-name {
+    top: 23%;
+    left: 50%;
+    font-size: min(8.7vw, 5.6svh);
+  }
+  .compass {
+    right: 6%;
+    bottom: 13%;
+    width: min(21vw, 12svh);
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #story {
+    --glass: 52px;
+    --mall-y: 51%;
+  }
+  #story #territories .map-name {
+    top: 34%;
+    left: 22%;
+  }
+  .compass {
+    bottom: 20%;
+    right: 8%;
+  }
+  .land.scene:after {
+    background: linear-gradient(
+      #090807fa,
+      #090807ac 14%,
+      transparent 23% 76%,
+      #090807ba 87%,
+      #090807f5
+    );
+  }
+  #territories .credit {
+    bottom: 22%;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.paused) .land.in-view .paper {
+    animation: survey 17s cubic-bezier(0.35, 0.06, 0.32, 0.98) alternate
+      infinite;
+  }
+  html:not(.paused) .land.in-view .trail {
+    stroke-dasharray: 1;
+    animation: trace 3.5s 0.28s ease-in-out both;
+  }
+  html:not(.paused) .land.in-view .lens {
+    animation: focus-map 1.6s 0.18s ease-out both;
+  }
+  html.covered .land.in-view :is(.paper, .lens, .trail) {
+    animation-play-state: paused !important;
+  }
+  .stamp {
+    transition:
+      scale 0.5s ease,
+      color 0.3s ease;
+  }
+  .outpost:is(:hover, :focus-visible) .stamp {
+    scale: 1.1;
+  }
+  @keyframes survey {
+    from {
+      transform: scale(1) rotate(-1deg);
+    }
+    to {
+      transform: scale(1.08) rotate(0deg);
+    }
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes focus-map {
+    from {
+      opacity: 0;
+      scale: 1.35;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+}
