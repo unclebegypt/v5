@@ -1,0 +1,130 @@
+[data-auth-entry][hidden],
+[data-perks-join][hidden] {
+  display: none !important;
+}
+.outlaw-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  max-width: 30vw;
+}
+.outlaw-entry img {
+  flex: none;
+  filter: drop-shadow(0 2px 3px #000);
+}
+header .actions {
+  gap: 0;
+}
+header .actions:has(.outlaw-entry:not([hidden])) {
+  background: #101010b8;
+  box-shadow: inset 0 0 0 1px #e8e3d733;
+}
+header .cluster.actions > a {
+  min-width: 44px;
+  height: 44px;
+  justify-content: center;
+  line-height: 1;
+}
+header .actions > a:hover {
+  background: #8b242466;
+}
+header .actions .outlaw-entry {
+  padding-inline: 12px;
+  gap: 7px;
+  position: relative;
+  letter-spacing: 0.1em;
+}
+header .outlaw-entry img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+header .outlaw-entry::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 12px;
+  width: 1px;
+  background: #e8e3d74d;
+}
+header .actions .switch:lang(ar) {
+  padding-bottom: 4px;
+  letter-spacing: normal;
+}
+header .actions .switch:lang(en) {
+  font: 500 14px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.08em;
+}
+[data-auth-label] {
+  line-height: 1.55;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  unicode-bidi: isolate;
+}
+#menu .links {
+  flex-wrap: wrap;
+}
+#menu .outlaw-entry {
+  max-width: 100%;
+  font: 500 15px var(--label);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+#perks [data-perks-join] {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  width: fit-content;
+  margin: auto;
+}
+#story #arrival h1[data-custom] {
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+#story #arrival h1[data-custom]::before,
+#story #arrival h1[data-custom]::after {
+  display: none;
+}
+[data-custom] {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1023px) {
+  header .actions .outlaw-entry {
+    max-width: 29vw;
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: 12px;
+    letter-spacing: 0.07em;
+  }
+  header .outlaw-entry:not([data-member]) [data-auth-label] {
+    display: none;
+  }
+  header .outlaw-entry:not([data-member])::after {
+    content: "Sign in";
+  }
+  header .outlaw-entry:not([data-member]):lang(ar)::after {
+    content: "دخول";
+  }
+}
+@media (max-width: 480px) {
+  header .actions .outlaw-entry {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+
+  #menu .links {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  header .outlaw-entry [data-auth-label],
+  header .outlaw-entry::after {
+    display: none;
+  }
+}

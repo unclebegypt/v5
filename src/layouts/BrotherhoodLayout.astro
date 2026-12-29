@@ -1,0 +1,57 @@
+---
+import "@fontsource/barlow-condensed/latin-500.css";
+import "@fontsource/almarai/arabic-400.css";
+import "@fontsource/almarai/arabic-700.css";
+import "../styles/brotherhood.css";
+interface Props {
+  ar?: boolean;
+  page: "profile" | "register" | "admin";
+}
+const { ar = false, page } = Astro.props;
+const root = ar ? "/ar/" : "/";
+---
+
+<!doctype html>
+<html lang={ar ? "ar-EG" : "en"} dir={ar ? "rtl" : "ltr"}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#101010" />
+    <link rel="icon" href="/icon-192.png" />
+    <link
+      rel="preload"
+      href="/media/stint.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin="anonymous"
+    />
+    <title>UNCLE.B — {page==="admin"?"Back Office":ar?"الأخوّة":"Brotherhood"}</title>
+  </head>
+  <body class={page}>
+    {page !== "admin" && (
+      <nav class="mast">
+        <a href={root} class="brand">
+          <img src="/media/word.svg" alt="UNCLE.B" width="112" />
+        </a>
+        <a href={root + "gallery/"}>{ar ? "الصور" : "Gallery"}</a>
+        <a
+          class="locale"
+          lang={ar ? "en" : "ar"}
+          href={(ar ? "/" : "/ar/") + page + "/"}
+        >
+          {ar ? "EN" : "ع"}
+        </a>
+      </nav>
+    )}
+    <slot />
+    <noscript>
+      {ar
+        ? "فعّل جافاسكريبت لفتح البطاقة"
+        : "Enable JavaScript to open the Brotherhood."}
+    </noscript>
+  </body>
+</html>

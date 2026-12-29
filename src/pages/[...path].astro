@@ -5,6 +5,8 @@ import "@fontsource/almarai/arabic-700.css";
 import "../site.css";
 import "../print.css";
 import "../experience.css";
+import "../styles/public.css";
+import {defaultText,DEFAULT_GALLERY_ITEMS} from "../lib/defaults";
 import Origin from "../Origin.astro";
 import Icon from "../Icon.astro";
 import Territory from "../Territory.astro";
@@ -46,83 +48,15 @@ const tour = [
   ["portraits", "portraits-color.webp"],
   ["shop", "shop-color.webp"],
 ].slice(0, trial === "station" ? 1 : undefined);
-const code = {
-  title: l("Outlaws have", "حتى المتمرّد"),
-  accent: l("standards.", "له أصول."),
-  body: l("At Uncle B, we start by listening. The shape of your cut, the line of your beard, the last check in the mirror. Every detail is yours.", "في أنكل بي، أول حاجة بنعملها إننا نسمعك. من شكل القصّة ورسمة الدقن لآخر نظرة في المراية، كل تفصيلة على ذوقك."),
-};
-const services = [
-  [
-    l("Hair & Styling", "قص وتصفيف الشعر"),
-    l("Haircuts, fades, student and kids cuts, blow-drying, curly styling, Babyliss and professional hair styling.", "قصّات شعر وفيد، وقصّات للطلاب والأطفال، وسيشوار، وتصفيف الشعر الكيرلي، وبيبي ليس، وتصفيف احترافي للشعر."),
-    "styling",
-  ],
-  [
-    l("Beard & Grooming", "تهذيب الدقن والعناية بيها"),
-    l("Beard trimming, machine trimming, straightening, toning, coloring and beard treatments.", "تهذيب الدقن بالمقص أو الماكينة، وفردها، وضبط درجة لونها، وصبغها، وجلسات العناية بالدقن."),
-    "beard",
-  ],
-  [
-    l("Color & Transformation", "الصبغة وتغيير اللوك"),
-    l("Hair and beard coloring, grey coverage, toners, hair fillers and professional color services.", "صبغة الشعر والدقن، وتغطية الشيب، وتونر لضبط اللون، وفيلر الشعر، وخدمات الصبغة الاحترافية."),
-    "color",
-  ],
-  [
-    l("Hair & Scalp Treatments", "علاجات الشعر وفروة الرأس"),
-    l("Protein, keratin, hair straightening, oil baths, dandruff treatments and professional restorative treatments.", "بروتين وكيراتين، وفرد الشعر، وحمامات زيت، وعلاج القشرة، وجلسات احترافية لترميم الشعر."),
-    "scalp",
-  ],
-  [
-    l("Skin, Nails & Waxing", "البشرة والأظافر والواكس"),
-    l("Deep cleansing facials, HydraFacial, hand and foot care, full waxing and precision nose and ear waxing.", "تنظيف عميق للبشرة، وهيدرافيشيال، وعناية بالإيدين والقدمين، وواكس للجسم بالكامل، وإزالة شعر الأنف والأذن بالواكس بدقة."),
-    "skin",
-  ],
-  [
-    l("Groom Experience", "تجهيز العريس"),
-    l("Exclusive groom packages and complete wedding preparation experiences.", "باقات حصرية للعريس وتجهيز متكامل ليوم الفرح."),
-    "groom",
-  ],
-];
+const memberRoot=ar?"/ar/":"/";
+const text=(key:string)=>defaultText(key,ar);
+const services=["styling","beard","color","scalp","skin","groom"].map((portrait,i)=>[
+  text("service."+i+".title"),text("service."+i+".detail"),portrait
+]);
 const desc = l(
   "Men’s grooming in Egypt. Discover the craft, explore the shop and find your way to UNCLE.B.",
   "حلاقة وعناية بالرجال في مصر. اكتشف الصنعة وشوف المكان واعرف طريقك لـ UNCLE.B.",
 );
-const photos = [
-  "The barber chairs",
-  "Mirror and chair",
-  "The grooming station",
-  "Scissor work",
-  "A quiet rinse",
-  "The crew",
-  "In the chair",
-  "Light across the shop",
-  "The waiting area",
-  "The finishing mist",
-  "Mist in profile",
-  "The last spray",
-  "Clipper detail",
-  "The newspaper",
-  "The morning read",
-  "A moment to read",
-];
-const alt = [
-  "كراسي الحلاقة",
-  "المراية والكرسي",
-  "ركن الحلاقة",
-  "تفاصيل القص",
-  "غسيل الشعر",
-  "فريق المكان",
-  "على الكرسي",
-  "ضوء في المكان",
-  "ركن الانتظار",
-  "رذاذ خفيف",
-  "الرذاذ من الجانب",
-  "اللمسة الأخيرة",
-  "تفاصيل التحديد",
-  "الجريدة",
-  "قراءة الصبح",
-  "لحظة للقراءة",
-];
 ---
 
 <!doctype html>
@@ -201,6 +135,7 @@ const alt = [
       </div>
 
       <div class="cluster actions">
+        <a class="outlaw-entry" hidden data-auth-entry href={memberRoot+"register/"}><img src="/media/bandana-emblem.webp" alt="" width="25" height="25" /><span data-auth-label>{l("Join / Sign In","انضم / دخول")}</span></a>
         <a
           class="switch"
           href={lang}
@@ -218,8 +153,8 @@ const alt = [
         </a>
         <h1>{t}</h1>
         <div class="grid">
-          {[2, 4, 11, 1, 13, 5, 6, 8, 9, 10, 7, 3, 14, 15, 16, 12].map(
-            (n, i) => {
+          {DEFAULT_GALLERY_ITEMS.map(
+            ({builtin_index:n,caption_en,caption_ar}, i) => {
               const url = "/gallery/" + String(n).padStart(2, "0") + "-";
               return (
                 <a href={url + "1440.webp"} data-photo>
@@ -237,7 +172,7 @@ const alt = [
                     loading={i < 3 ? "eager" : "lazy"}
                     width="6336"
                     height="9504"
-                    alt={l(photos[n - 1], alt[n - 1])}
+                    alt={l(caption_en, caption_ar)}
                   />
                 </a>
               );
@@ -306,15 +241,15 @@ const alt = [
                 {i === 0 ? (
                   <>
                     <img class="arrival-crest" src="/media/crest.svg" width="930" height="500" alt="UNCLE.B" fetchpriority="high" />
-                    <h1 lang="en" dir="ltr">Better <em>B</em> Bold.</h1>
+                    <h1 data-cms-key="arrival.slogan" lang="en" dir="ltr">Better <em>B</em> Bold.</h1>
                   </>
                 ) : (
                   <>
                     {i < 3 && <div class="eyebrow">{label}</div>}
                     {i === 1 && (
                       <>
-                        <h2>{ar ? <>{code.title}<br /> <em>{code.accent}</em></> : <>Outlaws <em>have</em> standards.</>}</h2>
-                        <p>{code.body}</p>
+                        <h2><span data-cms-key="code.title">{ar ? text("code.title") : <>Outlaws <em>have</em></>}</span>{ar&&<br />}{" "}{ar?<em data-cms-key="code.accent">{text("code.accent")}</em>:<span data-cms-key="code.accent">{text("code.accent")}</span>}</h2>
+                        <p data-cms-key="code.body">{text("code.body")}</p>
                       </>
                     )}
                     {i === 2 && (
@@ -322,15 +257,15 @@ const alt = [
                         <div class="descriptions" aria-live="off" aria-atomic="true">
                           {services.map(([name, detail], n) => (
                             <div id={"description-" + n} aria-hidden={n !== 0 ? "true" : "false"}>
-                              <h2>{name}</h2>
-                              <p>{detail}</p>
+                              <h2 data-cms-key={"service."+n+".title"}>{name}</h2>
+                              <p data-cms-key={"service."+n+".detail"}>{detail}</p>
                             </div>
                           ))}
                         </div>
                         <div class="choices" role="group" aria-label={l("Choose a service","اختار خدمة")}>
                           {services.map(([name], n) => (
                             <button type="button" aria-pressed={n===0?"true":"false"} aria-describedby={"description-" + n}>
-                              <strong>{name}</strong><span aria-hidden="true"></span>
+                              <strong data-cms-key={"service."+n+".title"}>{name}</strong><span aria-hidden="true"></span>
                             </button>
                           ))}
                         </div>
@@ -351,7 +286,7 @@ const alt = [
                     {i === 5 && (
                       <>
                         <h2>
-                          {l("Welcome to the", "أهلًا بيك في")}{" "}<em>{l("Wild West", "الغرب الأمريكي")}</em>
+                          <span data-cms-key="brotherhood.title">{text("brotherhood.title")}</span>{" "}<em data-cms-key="brotherhood.accent">{text("brotherhood.accent")}</em>
                         </h2>
                         <div class="links">
                           <button
@@ -420,6 +355,7 @@ const alt = [
         ))}
       </nav>
       <div class="links">
+        <a class="outlaw-entry" hidden data-auth-entry href={memberRoot+"register/"}><img src="/media/bandana-emblem.webp" alt="" width="25" height="25" /><span data-auth-label>{l("Join / Sign In","انضم / دخول")}</span></a>
         <a class="under" href={home + "gallery/"}>
           {l("Gallery", "الصور")}
         </a>
@@ -437,19 +373,10 @@ const alt = [
         <span>{brothers}</span>
         <bdi>UNCLE.B &nbsp; / &nbsp; VIP</bdi>
       </div>
-      <h2 id="vip-title">{l("Inside the Brotherhood", "مزايا الأخوّة")}</h2>
-      <p>
-        {l(
-          "Show your digital card at the shop to record your visit. Check your points and see which rewards you can claim next.",
-          "ورّينا كارتك الرقمي في المحل عشان نسجّل زيارتك. تابع رصيد نقاطك وشوف المكافآت المتاحة ليك.",
-        )}
-      </p>
-      <p>
-        {l(
-          "Some offers stay in the family. Look for them on your card and ask your barber about joining on your next visit.",
-          "في عروض مخصوص لأعضاء الأخوّة بس، هتلاقيها على كارتك. اسأل حلّاقك عن الانضمام في زيارتك الجاية.",
-        )}
-      </p>
+      <h2 id="vip-title" data-cms-key="brotherhood.perks_title">{text("brotherhood.perks_title")}</h2>
+      <p data-cms-key="brotherhood.perks_p1">{text("brotherhood.perks_p1")}</p>
+      <p data-cms-key="brotherhood.perks_p2">{text("brotherhood.perks_p2")}</p>
+      <a hidden data-perks-join class="under" href={memberRoot+"register/"}>{l("Join the Brotherhood","انضم للأخوّة")} ↗</a>
       <button class="under" data-open="install">
         {l("Add to Home Screen", "أضف للشاشة الرئيسية")} +
       </button>
@@ -478,6 +405,7 @@ const alt = [
     </dialog>
     <script>
       import "../site";
+      import "../lib/hydratePublic";
     </script>
   </body>
 </html>

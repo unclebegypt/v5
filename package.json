@@ -6,7 +6,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node tests/public.cjs && node tests/services.cjs"
+    "test": "node tests/public.cjs && node tests/services.cjs",
+    "check": "astro check",
+    "test:db": "node tests/database.mjs",
+    "test:brotherhood": "node tests/brotherhood.cjs",
+    "test:lighting": "node tests/hero-lighting.cjs",
+    "test:storage": "node tests/gallery-storage.cjs",
+    "dev:supabase": "node --env-file=.env.supabase.local ./node_modules/astro/bin/astro.mjs dev",
+    "test:config": "node tests/configuration.mjs",
+    "test:staff": "node tests/staff-function.mjs",
+    "test:race": "node tests/counter-race.cjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",
@@ -24,8 +33,12 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/three": "^0.188.0",
     "playwright": "^1.66.0",
     "prettier": "^3.10.3",
-    "prettier-plugin-astro": "^1.1.2"
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^5.9.3"
   }
 }

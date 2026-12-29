@@ -1,9 +1,11 @@
 import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
 import { AstroPWAIntegration } from "@vite-pwa/astro";
 export default defineConfig({
   trailingSlash: "always",
   devToolbar: { enabled: false },
   integrations: [
+    react(),
     AstroPWAIntegration({
       registerType: "autoUpdate",
       injectRegister: "script",
@@ -24,9 +26,17 @@ export default defineConfig({
       },
       generateSW: {
         navigateFallback: null,
+        // The offline experience is the static storefront only. Never cache
+        // account pages, dashboard islands or Supabase responses.
+        globIgnores: [
+          "ub-admin/**",
+          "**/{profile,register}/**",
+          "_astro/{AdminApp,RegisterFlow,client,react,jsx-runtime,BrotherhoodLayout}.*",
+        ],
         globPatterns: [
           "index.html",
           "ar/index.html",
+          "media/bandana-emblem.webp",
           "_astro/*.{css,js,woff2}",
           "media/{barrel,madinaty-region,press-station,press-outlaw,press-outlaw-sm,press-paper,press-saloon,press-saloon-east,press-saloon-west}.webp",
           "media/{door,wild-west}.jpeg",

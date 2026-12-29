@@ -1,0 +1,13 @@
+---
+import Layout from "../../layouts/BrotherhoodLayout.astro";
+import AdminApp from "../../components/admin/AdminApp";
+import "../../styles/admin.css";
+---
+
+<Layout page="admin">
+  <AdminApp client:only="react">
+    <main slot="fallback" class="loading">
+      UNCLE.B
+    </main>
+  </AdminApp>
+</Layout>

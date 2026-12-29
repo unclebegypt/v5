@@ -49,6 +49,6 @@ export async function mount(host: HTMLElement) {
     );
     renderer.render(scene, cam);
   }
-  canvas.onwebglcontextlost = () => host.classList.remove("live");
+  canvas.addEventListener("webglcontextlost", () => host.classList.remove("live"));
   return { draw };
 }

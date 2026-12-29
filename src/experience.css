@@ -1,6 +1,8 @@
 /* Dissolve the whole exposure, including its soft extension behind the crest. */
 .room, .wall { background: #101010; }
 .camera, .wall { position: absolute; inset: 0; }
+/* Keep both sides of a dissolve below the room's fixed lighting gradient. */
+.camera { isolation: isolate; }
 .wall { overflow: hidden; visibility: hidden; }
 .wall:first-child { visibility: visible; }
 .camera.tracking .wall { will-change: opacity; }

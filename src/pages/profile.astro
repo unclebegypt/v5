@@ -1,0 +1,12 @@
+---
+import Layout from "../layouts/BrotherhoodLayout.astro";
+import RegisterFlow from "../components/brotherhood/RegisterFlow";
+---
+
+<Layout ar={false} page="profile">
+  <RegisterFlow ar={false} page="profile" client:only="react">
+    <main slot="fallback" class="loading">
+      UNCLE.B
+    </main>
+  </RegisterFlow>
+</Layout>

@@ -36,29 +36,28 @@ for (const dialog of document.querySelectorAll("dialog")) {
   });
 }
 if ($("#lightbox")) {
-  const items = Array.from(
-    document.querySelectorAll<HTMLAnchorElement>("[data-photo]"),
-  );
-  let selected = 0;
-  const select = (i: number) => {
-    selected = (i + items.length) % items.length;
-    const img = $<HTMLImageElement>("#lightbox img");
-    img.src = items[selected].href;
-    img.alt = items[selected].querySelector("img")!.alt;
+  const grid=$(".photos .grid"), box=$<HTMLDialogElement>("#lightbox"), img=$<HTMLImageElement>("#lightbox img");
+  const show=(link:HTMLAnchorElement)=>{
+    img.src=link.href;
+    img.alt=link.querySelector("img")!.alt;
   };
-  items.forEach(
-    (a, i) =>
-      (a.onclick = (e) => {
-        e.preventDefault();
-        select(i);
-        openDialog("lightbox");
-      }),
-  );
-  $("[data-prev]").onclick = () => select(selected - 1);
-  $("[data-next]").onclick = () => select(selected + 1);
-  $("#lightbox").onkeydown = (e) => {
-    if (e.key === "ArrowLeft") select(selected - 1);
-    if (e.key === "ArrowRight") select(selected + 1);
+  grid.addEventListener("click",e=>{
+    const link=(e.target as Element).closest<HTMLAnchorElement>("[data-photo]");
+    if(!link)return;
+    e.preventDefault();show(link);openDialog("lightbox");
+  });
+  const move=(step:number)=>{
+    const items=Array.from(grid.querySelectorAll<HTMLAnchorElement>("[data-photo]"));
+    const i=items.findIndex(a=>a.href===img.src);
+    if(i<0)return box.close();
+    show(items[(i+step+items.length)%items.length]);
+  };
+  new MutationObserver(()=>{if(box.open)move(0)}).observe(grid,{childList:true});
+  $("[data-prev]").onclick=()=>move(-1);
+  $("[data-next]").onclick=()=>move(1);
+  box.onkeydown=e=>{
+    if(e.key==="ArrowLeft")move(-1);
+    if(e.key==="ArrowRight")move(1);
   };
 }
 if ($("#story")) story();
