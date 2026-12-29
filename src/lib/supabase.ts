@@ -6,7 +6,7 @@ export const demo =
   !key &&
   typeof location !== "undefined" &&
   (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) ||
-    import.meta.env.PUBLIC_DEMO_MODE === "true");
+    import.meta.env.PUBLIC_DEMO_MODE !== "false");
 export const isAdminBypassEnabled = () =>
   demo && import.meta.env.PUBLIC_ADMIN_BYPASS_AUTH !== "false";
 export const available = demo || isSupabaseConfigured();
