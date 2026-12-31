@@ -1103,20 +1103,7 @@ dialog p {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.ready:not(.paused) .scene {
-    transition: opacity 0.65s ease;
-  }
-  html.ready:not(.paused) section .copy {
-    transition:
-      opacity 0.24s ease,
-      translate 0.5s ease;
-  }
-  html.ready:not(.paused) section:not(.current) .copy {
-    translate: 0 0.75rem;
-  }
-  html.ready:not(.paused) section.current .copy {
-    transition-delay: 0.18s;
-  }
+  /* Section opacity and scale follow scroll progress in site.ts. */
   /* The first mobile hand-off follows the finger in both directions. */
   html.ready.arrival-scroll:not(.paused) :is(.room, .face, #arrival .copy, #code .copy) {
     transition: none;

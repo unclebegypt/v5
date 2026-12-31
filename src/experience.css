@@ -53,7 +53,7 @@
   }
 }
 #story #arrival h1 {
-  font: 500 clamp(12px, min(1.18vw, 2.35svh), 19px)/1.3 var(--label);
+  font: 500 clamp(12px, min(1.18vw, 2.35svh), 19px)/1.3 "Job Clarendon", "Job Clarendon Regular", var(--label);
   letter-spacing: 0.26em;
   text-transform: uppercase;
   -webkit-text-stroke: 0;
@@ -66,6 +66,16 @@
   width: 6%;
   margin-inline: 3%;
   opacity: 0.78;
+}
+/* Keep the live slogan's layout, including the two rules and the intro animation. */
+@media screen and (forced-colors: none) {
+  #story #arrival h1:not([data-custom]) {
+    background: url("./better-b-bold.svg") center / 9.126em 1.3em no-repeat;
+    -webkit-text-fill-color: transparent;
+  }
+  #story:lang(ar) #arrival h1:not([data-custom]) {
+    background-size: 7.983em 1.3em;
+  }
 }
 @media (max-aspect-ratio: 4/5) {
   #story #arrival h1 {
@@ -94,14 +104,30 @@
   }
 }
 
-/* The sky, live type and sunset share the original print's 1600 × 900 coordinates. */
+/* Fit the original 1600 × 900 print above the controls, including its lower edge. */
 #story {
-  --poster-width: min(100vw, 184svh);
-  --poster-top: calc(46svh - var(--poster-width) * .245);
+  --poster-width: min(100vw, 140svh);
+  --poster-top: max(1svh, 40svh - var(--poster-width) * .282);
+  --ground: calc(var(--poster-top) + var(--poster-width) * .5625);
   --title-y: calc(var(--poster-top) + var(--poster-width) * .154);
-  --benefits-y: 80svh;
+  --benefits-y: 85svh;
 }
-.medal { background: #101010; }
+.medal {
+  --print: url(/media/wild-west.jpeg);
+  background:
+    radial-gradient(ellipse 75% 64% at 50% 22%, #a3896d8a, transparent),
+    linear-gradient(#211e1cfa, #141313fa var(--ground), #090909), url(/media/grain.png);
+}
+@media (aspect-ratio > 4/5) {
+  .medal::before {
+    content: "";
+    position: absolute;
+    inset: var(--poster-top) 0 auto;
+    height: calc(var(--poster-width) * .5625);
+    background: var(--print) center / contain no-repeat;
+    filter: blur(3vw) brightness(.78);
+  }
+}
 .medal.in-view ~ .shade { opacity: 0; }
 .western {
   position: absolute;
@@ -110,27 +136,26 @@
   translate: -50% 0;
   width: var(--poster-width);
   aspect-ratio: 16 / 9;
-  background: url(/media/wild-west.jpeg) center / cover;
-  mask-image: linear-gradient(transparent, black 6% 81%, transparent),
-    linear-gradient(90deg, transparent, black 1% 99%, transparent);
+  background: var(--print) center / contain no-repeat;
+  mask-image: linear-gradient(transparent, black 4% 97.5%, #0006),
+    linear-gradient(90deg, transparent, black 3.5% 96.5%, transparent);
   mask-composite: intersect;
 }
-/* Continue the paper through the original lettering, leaving the logo and underline intact. */
+/* Only cover the lettering printed in the sky. The original crest stays above it. */
 .western::before {
   content: "";
   position: absolute;
-  inset: 14.8% 29.5% 60.5% 32%;
-  rotate: -2.8deg;
-  background: radial-gradient(ellipse at 50% 95%, #edc9a3, #e6c39e);
-  mask-image: linear-gradient(transparent, black 5% 95%, transparent),
+  inset: 12.8% 30% 55% 32%;
+  background: linear-gradient(#e9c9a8f0, #efcda7f6), url(/media/grain.png);
+  mask-image: linear-gradient(transparent, black 6% 92%, transparent),
     linear-gradient(90deg, transparent, black 3% 97%, transparent);
   mask-composite: intersect;
-  clip-path: polygon(0 0, 100% 0, 100% 92%, 95% 100%, 0 100%);
+  clip-path: polygon(0 8%, 40% 5%, 54% 5%, 64% 0, 100% 0, 100% 63%, 96% 77%, 84% 77%, 84% 100%, 19% 100%, 19% 87%, 0 87%);
 }
 .medal::after {
   background:
-    linear-gradient(#0808088c, transparent 15%, transparent 64%, #080808a8 81%, #080808 96%),
-    linear-gradient(90deg, #08080865, transparent 30% 70%, #08080888);
+    linear-gradient(#08080866, transparent 12% var(--ground), #080808b0 92%),
+    linear-gradient(90deg, #08080838, transparent 12% 88%, #08080838);
 }
 html.ready #story #brotherhood .copy {
   width: 100%;
@@ -143,20 +168,38 @@ html.ready #story #brotherhood .copy {
 #story #brotherhood h2 {
   position: absolute;
   top: 0;
-  left: 51%;
+  left: 50%;
   translate: -50% -50%;
   transform-origin: center;
-  rotate: -2.8deg;
   margin: 0;
-  font-size: calc(var(--poster-width) * .056);
+  font-size: calc(var(--poster-width) * .034);
   line-height: .87;
   white-space: nowrap;
   text-shadow: none;
   color: #131313;
 }
+#story #brotherhood h2:lang(en) {
+  font-family: var(--display);
+  line-height: 1.08;
+  letter-spacing: .015em;
+  mask-image: none;
+  transform: none;
+  -webkit-text-stroke: 0;
+}
+/* The fixed English headline uses the guide's outlined lettering. Keep the
+   original text accessible and use live type for translations and CMS edits. */
+@media screen and (forced-colors: none) {
+  #story #brotherhood h2:lang(en):not(:has([data-custom])) {
+    width: calc(var(--poster-width) * .295);
+    aspect-ratio: 7183 / 2748;
+    background: url("./wild-west.svg") center / contain no-repeat;
+    font-size: 0;
+  }
+}
 #story #brotherhood h2 em {
   display: block;
-  font-size: 1.63em;
+  font-size: 1.48em;
+  letter-spacing: .01em;
 }
 #story #brotherhood h2:lang(ar) {
   font-size: calc(var(--poster-width) * .032);
@@ -179,68 +222,102 @@ html.ready #story #brotherhood .copy {
 }
 @media (max-aspect-ratio: 4/5) {
   #story {
-    /* Fit the full panorama from the rider to the barber on the right. */
-    --poster-width: 100vw;
-    --poster-top: calc(60svh - var(--poster-width) * .28125);
-    --title-y: clamp(29svh, 50svh - 28vw, 35svh);
-    --benefits-y: 83svh;
+    --poster-top: min(50svh, 77svh - 56.25vw);
+    --title-y: min(36svh, var(--poster-top) - 7svh);
+    --benefits-y: 84svh;
   }
+  /* Continue the dirt road below the print into the action area. */
   .medal {
-    background: linear-gradient(#e3bd96, #e7c49f 46%, #ecc9a2 55%, #f3cd9f 60%, #825939 68%, #080808 77%);
+    background:
+      linear-gradient(90deg, #080808ca 25%, transparent 60%, #08080880),
+      var(--print) 59.5% bottom / 820% auto no-repeat;
   }
-  /* Reframe the printed crest above the title on narrow screens. */
   .medal::before {
     content: "";
     position: absolute;
-    top: calc(var(--title-y) - 13svh);
+    z-index: 1;
+    top: calc(var(--title-y) - 11svh);
     left: 50%;
     translate: -50% -50%;
-    width: min(57vw, 28svh);
+    width: min(50vw, 24svh);
     aspect-ratio: 4.8;
-    background: url(/media/wild-west.jpeg) center 2% / 300% auto;
+    background: var(--print) center 2% / 300% auto;
     filter: grayscale(1) contrast(1.6) brightness(1.25);
     mix-blend-mode: multiply;
     mask-image: radial-gradient(ellipse, black 54%, transparent 72%);
   }
   .western {
-    mask-image: linear-gradient(transparent, black 6% 90%, transparent),
-      linear-gradient(90deg, black 31.6%, transparent 33% 69.2%, black 71%),
-      linear-gradient(transparent 42.5%, black 52%);
-    mask-composite: intersect, add;
+    inset: 0 0 auto;
+    translate: none;
+    aspect-ratio: auto;
+    mask: none;
+    background: linear-gradient(#e9c9a8f0, #efcda7f6), url(/media/grain.png);
+    height: calc(var(--ground) - 3vw);
   }
-  .western::before { content: none; }
-  .medal::after {
-    background: linear-gradient(#080808fa, #080808b0 8%, transparent 17%, transparent 63%, #080808 78%);
-  }
-  #story #brotherhood h2 {
-    left: 50%;
-    font-size: min(14.5vw, 6.5svh);
-  }
-  #story #brotherhood h2:lang(ar) { font-size: min(7.3vw, 4svh); }
-  #brotherhood .copy::after {
+  /* Use only the outer facades above the street. Keep the complete scene
+     at its original proportions, independent of the phone height. */
+  .western::before, .western::after {
     content: "";
     position: absolute;
-    width: min(42vw, 20svh);
-    top: 9svh;
-    height: 2svh;
-    left: 50%;
-    translate: -50% 0;
-    border-top: 3px solid var(--signature);
-    border-radius: 50%;
+    inset: 0 0 auto;
+    height: calc(var(--poster-top) + 19vw);
+    background: var(--print) 8.9% top / 300% 335% no-repeat;
+    clip-path: polygon(0 0, 6% 0, 20% 18%, 19% 21%, 18% 21%, 18% 100%, 0 100%);
+    mask: none;
   }
+  .western::after {
+    background: var(--print) 93% top / 155% 221% no-repeat;
+    clip-path: polygon(100% 0, 100% 100%, 81% 100%, 81% 29%, 79% 28%);
+  }
+  .western .street {
+    position: absolute;
+    z-index: 1;
+    inset: var(--poster-top) 0 auto;
+    aspect-ratio: 16 / 9;
+  }
+  .western .street::before, .western .street::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--print) center / contain no-repeat;
+  }
+  .western .street::after {
+    z-index: -1;
+    inset: calc(100% - 2.5vw) 0 auto;
+    height: 10vw;
+    background-position: center bottom;
+    background-size: 100% 3800%;
+    filter: blur(.7vw);
+    mask-image: linear-gradient(black 26%, transparent);
+  }
+  .western .street::before {
+    mask-composite: intersect, add;
+    mask-image: linear-gradient(black 97.3%, transparent),
+      linear-gradient(90deg, black 32%, transparent 33% 69%, black 73%),
+      linear-gradient(transparent 43%, black 50%);
+    clip-path: polygon(
+      0 24%, 13% 30%, 13% 17.5%, 14% 15.8%, 15.4% 14.5%, 17.6% 13.8%, 17.9% 9.4%, 18.8% 7.6%, 20.6% 6.2%, 22.7% 5.5%, 24.1% 5.6%, 25.7% 6.3%, 26.4% 7.6%, 27.3% 15.5%, 29.6% 13.5%, 30.6% 13.4%, 31.4% 14.5%, 31.7% 16.5%, 31.4% 18%, 30% 19.8%, 27.5% 20.5%, 26.5% 27%, 25.8% 31%, 29% 35%, 30% 41.5%,
+      32% 41.5%, 32% 43%, 40% 43%, 40% 45%, 64% 45%, 64% 39%, 68.5% 39%, 71.5% 35%, 71.5% 30.5%, 72.8% 30.5%, 72.8% 35.5%, 74.8% 35.5%, 74% 29%, 78% 24%, 78% 18%, 80.2% 18%, 80.2% 23%, 81.7% 23%, 81.7% 32%, 100% 20%, 100% 100%, 0 100%);
+  }
+  .medal::after {
+    z-index: 2;
+    background:
+      linear-gradient(#080808f5, #08080882 8%, transparent 21% calc(var(--ground) - 4vw), #08080842 var(--ground), #08080899 calc(var(--ground) + 6vw), #080808ce 85%, #080808f5),
+      linear-gradient(90deg, #08080870, transparent 25% 75%, #08080870);
+  }
+  #story #brotherhood h2 { font-size: min(5.9vw, 3.15svh); }
+  #story #brotherhood h2:lang(en):not(:has([data-custom])) { width: min(50vw, 27svh); }
+  #story #brotherhood h2:lang(ar) { font-size: min(6.15vw, 3.3svh); }
   #brotherhood .links { gap: 7vw; }
   #brotherhood .under { font-size: clamp(12px, 3.5vw, 16px); }
 }
 @media (orientation: landscape) and (max-height: 470px) {
-  #story { --benefits-y: 76svh; }
-  #brotherhood .under { font-size: 11px; }
-  .medal::after {
-    background: linear-gradient(#08080888, transparent 19% 58%, #080808bf 79%, #080808 98%),
-      linear-gradient(90deg, #08080885, transparent 34% 66%, #08080885);
+  #story {
+    --poster-width: min(100vw, 121svh);
+    --poster-top: 1svh;
+    --benefits-y: 75svh;
   }
-}
-@media (orientation: landscape) and (max-height: 360px) {
-  #story { --poster-top: 4svh; }
+  #brotherhood .under { font-size: 11px; }
 }
 html[data-arrival] #story #arrival h1 { color: var(--chalk); }
 html[data-arrival] #arrival h1::before,

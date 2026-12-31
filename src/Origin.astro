@@ -77,7 +77,17 @@ const rooms=[
               <path stroke-width="1.7" d="M79 42L85 37"/>
             </g>
           </svg>}
-          {id==="mirror"&&<span class="arches" aria-hidden="true">{[0,1,2].map(()=><span class="mirror-light"></span>)}</span>}
+          {id==="mirror"&&<svg class="arches" viewBox="686 175 800 300" aria-hidden="true">
+            <defs>
+              <linearGradient id="mirror-wash" x2="0" y2="1">
+                <stop stop-color="#f5faff" stop-opacity=".13"/>
+                <stop offset=".57" stop-color="#f5faff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path class="mirror-light" d="M706 440V270C706 224 741 189 786 189S866 225 866 270V461H762"/>
+            <path class="mirror-light" d="M1068 461H1010V270C1010 226 1045 192 1089 192S1167 226 1167 270V461H1124"/>
+            <path class="mirror-light" d="M1425 461H1300V269C1300 224 1335 190 1378 190S1458 225 1458 269V440"/>
+          </svg>}
           {id==="poster"&&<span class="imprint" aria-hidden="true">BROTHERHOOD</span>}
           {id==="lounge"&&<span class="lamp-light" aria-hidden="true"></span>}
           {id==="coffee"&&<span class="brew" aria-hidden="true"><i></i></span>}

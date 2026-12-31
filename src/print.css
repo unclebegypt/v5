@@ -87,9 +87,9 @@
 }
 html:not(.paused) :is(.dial, .portrait) {
   transition:
-    transform 0.56s cubic-bezier(0.6, 0, 0.14, 1),
-    opacity 0.46s,
-    box-shadow 0.52s;
+    transform 0.375s cubic-bezier(0.48, 0, 0.18, 1),
+    opacity 0.31s,
+    box-shadow 0.35s;
 }
 html:not(.paused) .dial.dragging,
 html:not(.paused) .dial.dragging .portrait {

@@ -143,7 +143,7 @@ const { chromium } = require("playwright");
         .locator(".mirror-light")
         .evaluateAll((ns) =>
           ns.every(
-            (n) => getComputedStyle(n).borderTopColor === "rgb(255, 255, 255)",
+            (n) => getComputedStyle(n).stroke === "rgb(255, 255, 255)",
           ),
         ),
     );

@@ -81,6 +81,7 @@ function story() {
 
   const service = $("#services");
   const territory = $("#territories");
+  const shade = $(".shade");
   const syncServices = bindServices(service, $(".dial"), $("footer .controls"));
   function updateDial() {
     const covered = !!document.querySelector("dialog[open]") || document.hidden;
@@ -166,6 +167,8 @@ function story() {
       lang.hash = sections[i].id;
     }
     $(".ruler i").style.width = ((p + 1) * 100) / sections.length + "%";
+    // The map and final print already carry their own vignette.
+    shade.style.opacity = String(1 - smooth((p - 3.1) / 0.4));
     const handoff = small && !paused && progress <= 1;
     html.classList.toggle("arrival-scroll", handoff);
     for (let n = 0; n <= last; n++) {
@@ -193,10 +196,22 @@ function story() {
       }
       if (n === 0) copy.style.translate = "";
       const f = smooth((q - 0.07) / 0.72);
-      copy.style.opacity = n === i ? "1" : "0";
-      scene.style.visibility = q > 0.9 ? "hidden" : "visible";
-      scene.style.opacity = n === i ? "1" : "0";
-      if (q > 0.9) continue;
+      // The later scene paints on top. Keep the earlier one opaque until
+      // covered, so reversing the scroll follows exactly the same dissolve.
+      const alpha = 1 - smooth(dist > 0 ? (q - 0.8) / 0.1 : (q - 0.2) / 0.6);
+      scene.style.visibility = alpha > 0 ? "visible" : "hidden";
+      scene.style.opacity = String(alpha);
+      copy.style.opacity = String(1 - smooth((q - 0.35) / 0.22));
+      if (!alpha) {
+        scene.style.transform = "none";
+        copy.style.scale = "none";
+        continue;
+      }
+      const scale = 1 + f * (sections[n].id === "code" ? 0.11 : 0.065);
+      scene.style.transform = paused || !f ? "none" : "scale(" + scale + ")";
+      // Keep the doors, room and interactive map pin registered to the scene.
+      if (sections[n] === territory || sections[n].id === "origin")
+        copy.style.scale = paused || !f ? "none" : String(scale);
       if (n !== 0)
         copy.style.transform =
           sections[n] === territory
@@ -206,11 +221,6 @@ function story() {
               " + " +
               -dist * 3 +
               "vh),0)";
-
-      scene.style.transform =
-        paused || sections[n].id !== "code"
-          ? "none"
-          : "scale(" + (1 + f * 0.11) + ")";
     }
   }
   let queued = false;

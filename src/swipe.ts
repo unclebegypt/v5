@@ -11,6 +11,7 @@ export class Swipe {
   private time: number;
   private lastX: number;
   private speed = 0;
+  private rollingSpeed = 0;
   readonly touch: boolean;
   axis: "pending" | "horizontal" | "vertical" = "pending";
   distance = 0;
@@ -21,6 +22,9 @@ export class Swipe {
     this.y = event.clientY;
     this.time = event.timeStamp;
   }
+  get velocity() {
+    return this.rollingSpeed;
+  }
   update(event: SwipePoint) {
     const dt = event.timeStamp - this.time;
     const dx = this.x - event.clientX,
@@ -28,6 +32,10 @@ export class Swipe {
     if (dt > 0 && (event.clientX !== this.lastX || dt > 70)) {
       this.speed =
         dt > 140 ? 0 : (this.lastX - event.clientX) / Math.max(8, dt);
+      // Smooth uneven event spacing, but stop immediately on a hold or reversal.
+      this.rollingSpeed = this.speed * this.rollingSpeed > 0
+        ? (this.speed + this.rollingSpeed) / 2
+        : this.speed;
       this.time = event.timeStamp;
       this.lastX = event.clientX;
     }

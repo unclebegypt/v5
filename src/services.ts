@@ -1,6 +1,6 @@
 import { Swipe, type SwipePoint } from "./swipe";
 
-const autoplayMs = 3600;
+const autoplayMs = 2400;
 const manualHoldMs = 5500;
 
 export function bindServices(
@@ -18,7 +18,8 @@ export function bindServices(
   const count = buttons.length;
   const rtl = document.documentElement.dir === "rtl";
   let position = 0;
-  let current = 0;
+  let current = -1;
+  let coast = 0;
   let stopped = false;
   let paused = false;
   let optedIn = false;
@@ -46,10 +47,12 @@ export function bindServices(
   }
 
   // Keep a continuous angle across the seam between the last and first slots.
-  function rotate(delta: number, manual = true) {
-    position += delta;
-    current = ((position % count) + count) % count;
+  function render(value: number) {
+    position = value;
     dial.style.setProperty("--rotation", (-position * 360) / count + "deg");
+    const nearest = ((Math.round(position) % count) + count) % count;
+    if (nearest === current) return;
+    current = nearest;
     buttons.forEach((button, index) => {
       const selected = index === current;
       button.setAttribute("aria-pressed", String(selected));
@@ -60,6 +63,12 @@ export function bindServices(
       bores[index].classList.toggle("selected", selected);
     });
     chamber.setAttribute("aria-describedby", "description-" + current);
+  }
+  function rotate(delta: number, manual = true) {
+    cancelAnimationFrame(coast);
+    coast = 0;
+    dial.classList.remove("dragging");
+    render(Math.round(position) + delta);
     schedule(manual ? manualHoldMs : autoplayMs);
   }
   function choose(index: number) {
@@ -94,7 +103,13 @@ export function bindServices(
 
   let drag: Swipe | undefined;
   let suppressClick = false;
+  let origin = 0;
+  let spacing = 0;
   function start(point: SwipePoint) {
+    cancelAnimationFrame(coast);
+    coast = 0;
+    origin = position;
+    spacing = Math.max(128, Math.min(232, innerWidth * 0.33));
     drag = new Swipe(point);
     suppressClick = false;
     clearTimeout(timer);
@@ -103,28 +118,51 @@ export function bindServices(
   function move(point: SwipePoint) {
     if (!drag || drag.id !== point.pointerId) return;
     drag.update(point);
-    if (paused || !drag.touch || drag.axis !== "horizontal") return;
-    const fraction = Math.max(
-      -1,
-      Math.min(1, drag.distance / (innerWidth * 0.48)),
-    );
+    if (paused || drag.axis !== "horizontal") return;
+    if (!dial.classList.contains("dragging") && dial.getAnimations().length) {
+      // Catch a button or autoplay turn at its visible angle.
+      const matrix = new DOMMatrix(getComputedStyle(dial).transform);
+      const angle = (-Math.atan2(matrix.b, matrix.a) * count) / (2 * Math.PI);
+      origin = angle + count * Math.round((position - angle) / count);
+    }
     dial.classList.add("dragging");
-    dial.style.setProperty(
-      "--rotation",
-      (-(position + fraction) * 360) / count + "deg",
-    );
+    render(origin + drag.distance / spacing);
   }
   function release(cancel = false) {
     if (!drag) return;
-    const step = cancel ? 0 : drag.direction();
+    const swipe = drag;
     suppressClick = cancel || drag.axis !== "pending";
     drag = undefined;
-    dial.classList.remove("dragging");
-    if (step) rotate(step);
-    else {
-      dial.style.setProperty("--rotation", (-position * 360) / count + "deg");
-      schedule();
+    if (cancel || swipe.axis !== "horizontal" || paused)
+      return rotate(cancel ? 0 : swipe.direction(), false);
+
+    // Measure travel in chambers. Limit the throw on short, sharp flicks.
+    const speed = swipe.velocity / spacing;
+    const travel = Math.min(
+      1.5,
+      Math.abs(swipe.distance / spacing) * 0.64,
+      Math.max(0, Math.abs(speed) - 0.0009) * 155,
+    );
+    const from = position;
+    let target = Math.round(from + Math.sign(speed) * travel);
+    if (travel && target === Math.round(origin) && Math.abs(from - origin) < 0.5)
+      target += swipe.direction();
+    const distance = target - from;
+    const duration = Math.min(
+      390,
+      Math.max(120, (3 * Math.abs(distance)) / Math.max(0.0045, Math.abs(speed))),
+    );
+    const startTime = performance.now();
+    function settle(now: number) {
+      const t = Math.max(0, (now - startTime) / duration);
+      if (t >= 1) {
+        render(target);
+        return rotate(0);
+      }
+      render(from + distance * (1 - (1 - t) ** 3));
+      coast = requestAnimationFrame(settle);
     }
+    coast = requestAnimationFrame(settle);
   }
 
   // WebKit can cancel a pointer mid-swipe. Claim only horizontal touch
@@ -166,7 +204,7 @@ export function bindServices(
           (t) => t.identifier === drag?.id,
         );
         if (!finger) return;
-        if (drag.axis === "pending") move(sample(finger, event));
+        move(sample(finger, event));
         release();
       },
       { passive: true },
@@ -214,9 +252,12 @@ export function bindServices(
   return (active: boolean, motionPaused: boolean, covered: boolean) => {
     controls.hidden = !active;
     visible = active && !covered;
-    if (!visible && drag) release(true);
     if (paused !== motionPaused) optedIn = false;
     paused = motionPaused;
+    if (!visible || paused) {
+      if (drag) return release(true);
+      if (coast) return rotate(0);
+    }
     schedule();
   };
 }
